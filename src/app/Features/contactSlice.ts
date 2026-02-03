@@ -43,6 +43,51 @@ const contactsSlice = createSlice({
     builder.addCase(fetchAllContacts.rejected, (state) => {
       state.loading.getContactsLoading = false;
     });
+
+
+    builder.addCase(getContactById.pending, (state) => {
+      state.loading.getContactsLoading = true;
+    });
+    builder.addCase(getContactById.fulfilled, (state, {payload: data}) => {
+      state.loading.getContactsLoading = false;
+      state.contactDetail = data;
+    });
+    builder.addCase(getContactById.rejected, (state) => {
+      state.loading.getContactsLoading = false;
+    });
+
+
+    builder.addCase(addContact.pending, (state) => {
+      state.loading.addContactLoading = true;
+    });
+    builder.addCase(addContact.fulfilled, (state) => {
+      state.loading.addContactLoading = false;
+    });
+    builder.addCase(addContact.rejected, (state) => {
+      state.loading.addContactLoading = false;
+    });
+
+
+    builder.addCase(deleteContactById.pending, (state) => {
+      state.loading.deleteContactLoading = true;
+    });
+    builder.addCase(deleteContactById.fulfilled, (state) => {
+      state.loading.deleteContactLoading = false;
+    });
+    builder.addCase(deleteContactById.rejected, (state) => {
+      state.loading.deleteContactLoading = false;
+    });
+
+
+    builder.addCase(editContact.pending, (state) => {
+      state.loading.editContactLoading = true;
+    });
+    builder.addCase(editContact.fulfilled, (state) => {
+      state.loading.editContactLoading = false;
+    });
+    builder.addCase(editContact.rejected, (state) => {
+      state.loading.editContactLoading = false;
+    });
   }
 })
 
@@ -65,14 +110,39 @@ export const fetchAllContacts = createAsyncThunk<IContacts[]>(
   }
 );
 
-export const getContactById = createAsyncThunk<IContactMutation | null, string>(
+export const getContactById = createAsyncThunk<IContacts | null, string>(
   "contact/getContactById",
   async (id) => {
     const {data: response} = await axiosApi.get<IContactMutation>(`/contacts/${id}.json`);
 
     if (response === null) return null;
 
-    return response;
+    return {
+      ...response,
+      id: id
+    };
+  }
+);
+
+export const addContact = createAsyncThunk<void, IContactMutation>(
+  "contact/addContact",
+  async (formContact) => {
+    await axiosApi.post("/contacts.json", formContact);
+  }
+);
+
+export const deleteContactById = createAsyncThunk<void, string>(
+  "contact/deleteContactById",
+  async (id) => {
+    await axiosApi.delete(`/contacts/${id}.json`);
+  }
+);
+
+
+export const editContact = createAsyncThunk<void, {id: string, editedContact: IContactMutation}>(
+  "contact/editContact",
+  async ({id, editedContact}) => {
+    await axiosApi.put(`/contacts/${id}.json`, editedContact);
   }
 );
 
