@@ -2,7 +2,11 @@ import {useNavigate} from "react-router-dom";
 import {type ChangeEvent, type FormEvent, useState} from "react";
 import type {IContactMutation} from "../../types";
 import {useAppDispatch, useAppSelector} from "../../app/store/hooks/hooks.ts";
-import {addContact, getLoadingAdd} from "../../app/Features/contactSlice.ts";
+import {
+  addContact,
+  editContact,
+  getLoadingAdd, selectContact,
+} from "../../app/Features/contactSlice.ts";
 import {toast} from "react-toastify";
 import SaveIcon from '@mui/icons-material/Save';
 import {
@@ -17,6 +21,7 @@ import {
 interface Props {
   isEdit?: boolean;
   defaultValues?: IContactMutation;
+  id?: string;
 }
 
 const ContactForm: React.FC<Props> = ({
@@ -26,7 +31,8 @@ const ContactForm: React.FC<Props> = ({
                                           phone: "",
                                           email: '',
                                           photo: ""
-                                        }
+                                        },
+                                        id,
                                       }) => {
   const navigate = useNavigate();
   const [form, setForm] = useState<IContactMutation>({...defaultValues});
@@ -39,13 +45,19 @@ const ContactForm: React.FC<Props> = ({
       toast.error("The form is empty!!!");
       return;
     }
-    await dispatch(addContact(form));
+
+    if (isEdit && id) {
+      await dispatch(editContact({id, editedContact: form}));
+    } else {
+      await dispatch(addContact(form));
+    }
+    await dispatch(selectContact(null));
     setForm({name: '', phone: "", email: '', photo: ""});
     navigate('/');
   }
 
   const onChangeField = (e: ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
+    const {name, value} = e.target;
 
     setForm({...form, [name]: value});
   }

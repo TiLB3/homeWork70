@@ -13,7 +13,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/new-contact" element={<AddContact />} />
-        <Route path="/edit-contact" element={<EditContact />} />
+        <Route path="/contact/edit/:id" element={<EditContact />} />
         <Route path="*" element={<h1>Not Found</h1>} />
       </Routes>
     </>

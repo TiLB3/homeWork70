@@ -9,7 +9,8 @@ import type {RootState} from "../store/store.ts";
 
 interface ContactSlice {
   contacts: IContacts[];
-  contactDetail: IContacts | null;
+  contactDetail: IContactMutation | null;
+  selectedContact: IContacts | null;
   show: boolean;
   loading: {
     addContactLoading: boolean;
@@ -22,6 +23,7 @@ interface ContactSlice {
 const initialState: ContactSlice = {
   contacts: [],
   contactDetail: null,
+  selectedContact: null,
   show: false,
   loading: {
     addContactLoading: false,
@@ -38,9 +40,10 @@ const contactsSlice = createSlice({
     clearContact: (state) => {
       state.contactDetail = null;
     },
-    showModal: (state, action: PayloadAction<boolean>) => {
-      state.show = action.payload;
-    }
+    selectContact: (state, action: PayloadAction<IContacts | null>) => {
+      state.selectedContact = action.payload;
+      state.show = !!action.payload; // Если контакт есть — true, если null — false
+    },
   },
   extraReducers: (builder) => {
     builder.addCase(fetchAllContacts.pending, (state) => {
@@ -166,6 +169,7 @@ export const getLoadingAdd = (state: RootState) => state.contact.loading.addCont
 export const getLoadingDelete = (state: RootState) => state.contact.loading.deleteContactLoading;
 export const getLoadingEdit = (state: RootState) => state.contact.loading.editContactLoading;
 export const getIsShowModal = (state: RootState) => state.contact.show;
+export const getSelectedContact = (state: RootState) => state.contact.selectedContact;
 
-export const {clearContact, showModal} = contactsSlice.actions;
+export const {clearContact, selectContact} = contactsSlice.actions;
 export const contactReducer = contactsSlice.reducer;

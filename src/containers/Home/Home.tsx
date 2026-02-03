@@ -1,11 +1,16 @@
 import {Container} from "@mui/material";
 import ContactCards from "../../components/ContactCards/ContactCards.tsx";
 import {useEffect} from "react";
-import {useAppDispatch} from "../../app/store/hooks/hooks.ts";
-import {fetchAllContacts} from "../../app/Features/contactSlice.ts";
+import {useAppDispatch, useAppSelector} from "../../app/store/hooks/hooks.ts";
+import {
+  fetchAllContacts,
+  getLoadingContacts
+} from "../../app/Features/contactSlice.ts";
+import Spinner from "../../components/UI/Spinner/Spinner.tsx";
 
 const Home = () => {
   const dispatch = useAppDispatch();
+  const loadingAllContacts = useAppSelector(getLoadingContacts);
 
   useEffect(() => {
     dispatch(fetchAllContacts());
@@ -13,7 +18,12 @@ const Home = () => {
 
   return (
     <Container>
-      <ContactCards />
+      {loadingAllContacts ?
+        <Spinner isLoading={loadingAllContacts} />
+        :
+        <ContactCards />
+      }
+
     </Container>
   );
 };
