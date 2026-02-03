@@ -1,11 +1,16 @@
 import type {IContactAPI, IContactMutation, IContacts} from "../../types";
-import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSlice,
+  type PayloadAction
+} from "@reduxjs/toolkit";
 import {axiosApi} from "../../axiosAPI.ts";
 import type {RootState} from "../store/store.ts";
 
 interface ContactSlice {
   contacts: IContacts[];
   contactDetail: IContacts | null;
+  show: boolean;
   loading: {
     addContactLoading: boolean;
     deleteContactLoading: boolean;
@@ -17,6 +22,7 @@ interface ContactSlice {
 const initialState: ContactSlice = {
   contacts: [],
   contactDetail: null,
+  show: false,
   loading: {
     addContactLoading: false,
     deleteContactLoading: false,
@@ -31,6 +37,9 @@ const contactsSlice = createSlice({
   reducers: {
     clearContact: (state) => {
       state.contactDetail = null;
+    },
+    showModal: (state, action: PayloadAction<boolean>) => {
+      state.show = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -140,13 +149,15 @@ export const deleteContactById = createAsyncThunk<void, string>(
 );
 
 
-export const editContact = createAsyncThunk<void, {id: string, editedContact: IContactMutation}>(
+export const editContact = createAsyncThunk<void, {
+  id: string,
+  editedContact: IContactMutation
+}>(
   "contact/editContact",
   async ({id, editedContact}) => {
     await axiosApi.put(`/contacts/${id}.json`, editedContact);
   }
 );
-
 
 export const getContacts = (state: RootState) => state.contact.contacts;
 export const getContactDetail = (state: RootState) => state.contact.contactDetail;
@@ -154,7 +165,7 @@ export const getLoadingContacts = (state: RootState) => state.contact.loading.ge
 export const getLoadingAdd = (state: RootState) => state.contact.loading.addContactLoading;
 export const getLoadingDelete = (state: RootState) => state.contact.loading.deleteContactLoading;
 export const getLoadingEdit = (state: RootState) => state.contact.loading.editContactLoading;
+export const getIsShowModal = (state: RootState) => state.contact.show;
 
-
-export const {clearContact} = contactsSlice.actions;
+export const {clearContact, showModal} = contactsSlice.actions;
 export const contactReducer = contactsSlice.reducer;
