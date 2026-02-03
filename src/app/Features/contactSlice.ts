@@ -1,6 +1,7 @@
 import type {IContactAPI, IContactMutation, IContacts} from "../../types";
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {axiosApi} from "../../axiosAPI.ts";
+import type {RootState} from "../store/store.ts";
 
 interface ContactSlice {
   contacts: IContacts[];
@@ -145,6 +146,15 @@ export const editContact = createAsyncThunk<void, {id: string, editedContact: IC
     await axiosApi.put(`/contacts/${id}.json`, editedContact);
   }
 );
+
+
+export const getContacts = (state: RootState) => state.contact.contacts;
+export const getContactDetail = (state: RootState) => state.contact.contactDetail;
+export const getLoadingContacts = (state: RootState) => state.contact.loading.getContactsLoading;
+export const getLoadingAdd = (state: RootState) => state.contact.loading.addContactLoading;
+export const getLoadingDelete = (state: RootState) => state.contact.loading.deleteContactLoading;
+export const getLoadingEdit = (state: RootState) => state.contact.loading.editContactLoading;
+
 
 export const {clearContact} = contactsSlice.actions;
 export const contactReducer = contactsSlice.reducer;
